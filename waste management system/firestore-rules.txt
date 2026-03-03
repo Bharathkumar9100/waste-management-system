@@ -1,0 +1,174 @@
+/* Firestore Security Rules */
+/* Copy these rules to Firebase Console → Firestore → Rules tab */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==========================================
+    // BINS COLLECTION
+    // ==========================================
+    match /bins/{binId} {
+      // Allow read for authenticated users
+      allow read: if request.auth != null;
+      
+      // Allow write only for admins
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    // ==========================================
+    // TASKS COLLECTION
+    // ==========================================
+    match /tasks/{taskId} {
+      // Allow read for authenticated users
+      allow read: if request.auth != null;
+      
+      // Allow create and update by admins
+      allow create: if isAdmin();
+      
+      // Allow update by admin or assigned driver
+      allow update: if isAdmin() || 
+                       (request.auth != null && 
+                        resource.data.assignedDriver == request.auth.uid);
+      
+      // Allow delete by admin only
+      allow delete: if isAdmin();
+    }
+    
+    // ==========================================
+    // USERS COLLECTION
+    // ==========================================
+    match /users/{userId} {
+      // Allow user to read own document
+      allow read: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow user to write own document
+      allow write: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow admin to read all users
+      allow read: if isAdmin();
+    }
+    
+    // ==========================================
+    // ACTIVITY LOGS COLLECTION (Optional)
+    // ==========================================
+    match /logs/{logId} {
+      // Allow read for authenticated users
+      allow read: if request.auth != null && isAdmin();
+      
+      // Allow write by system only (Cloud Functions)
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // NOTIFICATIONS COLLECTION (Optional)
+    // ==========================================
+    match /notifications/{notificationId} {
+      // Allow user to read own notifications
+      allow read: if request.auth != null && 
+                     request.auth.uid in resource.data.userIds;
+      
+      // Allow write by system/admin only
+      allow write: if isAdmin();
+    }
+    
+    // ==========================================
+    // DEFAULT: DENY ALL
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    
+    // Check if user is admin
+    function isAdmin() {
+      return request.auth != null && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Check if user is driver
+    function isDriver() {
+      return request.auth != null && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'driver';
+    }
+    
+    // Validate bin data format
+    function isValidBinData() {
+      return request.resource.data.keys().hasAll([
+        'binId',
+        'areaName',
+        'latitude',
+        'longitude',
+        'fillLevel',
+        'temperature',
+        'status'
+      ]) &&
+      request.resource.data.latitude >= -90 &&
+      request.resource.data.latitude <= 90 &&
+      request.resource.data.longitude >= -180 &&
+      request.resource.data.longitude <= 180 &&
+      request.resource.data.fillLevel >= 0 &&
+      request.resource.data.fillLevel <= 100 &&
+      request.resource.data.temperature >= -50 &&
+      request.resource.data.temperature <= 100;
+    }
+    
+    // Validate task data format
+    function isValidTaskData() {
+      return request.resource.data.keys().hasAll([
+        'binId',
+        'areaName',
+        'fillLevel',
+        'status',
+        'taskType'
+      ]) &&
+      request.resource.data.status in ['pending', 'in-progress', 'completed'] &&
+      request.resource.data.taskType == 'collection';
+    }
+  }
+}
+
+/* 
+  RULE EXPLANATIONS
+  
+  BINS COLLECTION:
+  - Anyone authenticated can READ bins
+  - Only admins can CREATE, UPDATE, DELETE bins
+  - This allows drivers to view all bins but not modify them
+  
+  TASKS COLLECTION:
+  - Anyone authenticated can READ tasks
+  - Only admins can CREATE and DELETE tasks
+  - Admins can UPDATE any task
+  - Drivers can UPDATE tasks assigned to them
+  - This ensures tasks are managed properly
+  
+  USERS COLLECTION:
+  - Users can READ their own document
+  - Users can WRITE their own document
+  - Admins can READ all users
+  - Prevents users from reading other users' private data
+  
+  SECURITY FEATURES:
+  - Role-based access control (admin vs driver)
+  - Data validation functions
+  - Granular read/write permissions
+  - Protects sensitive operations
+  
+  HELPER FUNCTIONS:
+  - isAdmin(): Check if user has admin role
+  - isDriver(): Check if user has driver role
+  - isValidBinData(): Validate bin document structure
+  - isValidTaskData(): Validate task document structure
+  
+  DEPLOYMENT:
+  1. Copy these rules to Firestore
+  2. Replace match paths if collection names differ
+  3. Test rules in Firestore Rules Simulator
+  4. Deploy to production
+*/

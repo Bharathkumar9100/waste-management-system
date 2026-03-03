@@ -1,0 +1,44 @@
+{
+  "name": "smart-waste-management-system",
+  "version": "1.0.0",
+  "description": "Real-time Smart Waste Management System using Google Maps and Firebase Firestore",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -c-1 -o index.html",
+    "dev": "npx http-server -c-1",
+    "serve": "npx live-server",
+    "firebase-init": "firebase init",
+    "firebase-deploy": "firebase deploy",
+    "firebase-serve": "firebase serve"
+  },
+  "keywords": [
+    "waste-management",
+    "smart-cities",
+    "iot",
+    "firebase",
+    "google-maps",
+    "real-time",
+    "monitoring"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "firebase-tools": "^11.0.0",
+    "http-server": "^14.0.0",
+    "live-server": "^1.2.0"
+  },
+  "dependencies": {
+    "firebase": "^9.23.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/waste-management-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/waste-management-system/issues"
+  }
+}

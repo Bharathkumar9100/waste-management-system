@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Management System</title>
+    <link rel="stylesheet" href="src/css/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div>
+            <h1>🚛 Smart Waste Management System</h1>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <span>Role:</span>
+                <span class="role-badge" id="user-role">ADMIN</span>
+            </div>
+            <button class="btn btn-primary" onclick="window.location.href='/login.html'">Logout</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Filters Section -->
+            <div class="sidebar-section">
+                <h2>Filters</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="area-filter">Filter by Area</label>
+                        <select id="area-filter">
+                            <option value="">All Areas</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="status-filter">Filter by Status</label>
+                        <select id="status-filter">
+                            <option value="">All Status</option>
+                            <option value="Empty">Empty</option>
+                            <option value="Half">Half</option>
+                            <option value="Full">Full</option>
+                            <option value="Overheated">Overheated</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="sidebar-section">
+                <h2>Controls</h2>
+                <div class="button-group">
+                    <button id="zoom-fit-btn" class="btn btn-primary">📍 Fit All Bins</button>
+                    <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh Data</button>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="sidebar-section">
+                <h2>Statistics</h2>
+                <div class="statistics">
+                    <div class="stat-card">
+                        <div>
+                            <div class="stat-label">Total Bins</div>
+                            <div class="stat-value" id="stat-total">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card empty">
+                        <div>
+                            <div class="stat-label">Empty</div>
+                            <div class="stat-value" id="stat-empty">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card half">
+                        <div>
+                            <div class="stat-label">Half Full</div>
+                            <div class="stat-value" id="stat-half">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card full">
+                        <div>
+                            <div class="stat-label">Full</div>
+                            <div class="stat-value" id="stat-full">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card overheated">
+                        <div>
+                            <div class="stat-label">Overheated</div>
+                            <div class="stat-value" id="stat-overheated">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend Section -->
+            <div class="sidebar-section">
+                <h2>Legend</h2>
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background-color: #00cc00; border-radius: 50%; border: 2px solid white;"></div>
+                        <span>Low Fill (&lt; 40%)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background-color: #ffff00; border-radius: 50%; border: 2px solid white;"></div>
+                        <span>Medium Fill (40-79%)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background-color: #ff0000; border-radius: 50%; border: 2px solid white;"></div>
+                        <span>High Fill (≥ 80%)</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background-color: #ffa500; border-radius: 50%; border: 2px solid white;"></div>
+                        <span>Temperature Alert</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Section -->
+            <div class="sidebar-section">
+                <h2>Information</h2>
+                <p style="font-size: 12px; color: #666; line-height: 1.6;">
+                    <strong>Real-time Monitoring:</strong> This system monitors waste bin levels and temperatures in real-time using Firebase.
+                </p>
+                <p style="font-size: 12px; color: #666; line-height: 1.6; margin-top: 10px;">
+                    <strong>Auto Tasks:</strong> Collection tasks are automatically created when bins reach 80% capacity.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <div id="map"></div>
+    </div>
+
+    <!-- Google Maps API -->
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=marker">
+    </script>
+
+    <!-- Firebase and App Scripts -->
+    <script type="module" src="src/js/app.js"></script>
+</body>
+</html>
